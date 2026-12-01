@@ -1,27 +1,29 @@
 $ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path $PSScriptRoot -Parent
+. (Join-Path $repoRoot 'GitHubApi.ps1')
 
-$chocoPackage = 'keymapp'
+$chocoPackage = 'whkd'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
-$latestVersionSource = 'https://oryx.nyc3.cdn.digitaloceanspaces.com/keymapp/keymapp-windows.json'
+$GitHubUser = "LGUG2Z"
+$GitHubRepo = "whkd"
+$AssetPattern = "x86_64.msi"
+$assetExtension = "msi"
 
-$Latest = Invoke-RestMethod $latestVersionSource
+$Latest = Invoke-GitHubApi "https://api.github.com/repos/$GitHubUser/$GitHubRepo/releases/latest"
 $Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
 
-$latestVersion = [version]($Latest.version)
+$latestVersion = [version]($Latest.tag_name -replace 'v', '')
 
 if ($null -eq $Current) {
     $Current = [pscustomobject]@{Version = '0.0.0' }
 }
-
 if ([version]($Current.Version) -lt $latestVersion) {
-    $toolsDir = Join-Path $PSScriptRoot "packages\$chocoPackage"
-    $downloadedFile = New-TemporaryFile
-    $latestAsset = $Latest.url
-    [System.Net.WebClient]::new().DownloadFile($latestAsset, $downloadedFile)
+    $toolsDir = Join-Path $repoRoot "packages\$chocoPackage"
+    $latestAsset = $latest.assets | Where-Object name -match $AssetPattern
+    [System.Net.WebClient]::new().DownloadFile($latestAsset.browser_download_url, "$toolsDir\tools\$chocoPackage.$assetExtension")
     $nuspec = Get-ChildItem $toolsDir -Recurse -Filter '*.nuspec' | Select-Object -ExpandProperty FullName
     $install = Get-ChildItem $toolsDir -Recurse -Filter 'chocolateyinstall.ps1' | Select-Object -ExpandProperty FullName
-    $checksums = Get-FileHash $downloadedFile -Algorithm SHA256
-    Remove-Item $downloadedFile -Force
+    $checksums = Get-FileHash "$toolsDir\tools\$chocoPackage.$assetExtension" -Algorithm SHA256
     $replacements = @(
         @{
             toReplace   = '[[VERSION]]'
@@ -29,13 +31,8 @@ if ([version]($Current.Version) -lt $latestVersion) {
             file        = $nuspec
         },
         @{
-            toReplace   = '[[RELEASE_NOTES]]'
-            replaceWith = $latest.releaseNotes
-            file        = $nuspec
-        },
-        @{
             toReplace   = '[[URL]]'
-            replaceWith = $latestAsset
+            replaceWith = $LatestAsset.browser_download_url
             file        = $install
         },
         @{
@@ -48,9 +45,5 @@ if ([version]($Current.Version) -lt $latestVersion) {
         (Get-Content $currReplacement.file).Replace($currReplacement.toReplace, $currReplacement.replaceWith) | Set-Content $currReplacement.file
     }
 
-    choco pack $nuspec --output-directory "'$PSScriptRoot\updatedPackages'"
-    if ($LASTEXITCODE -ne 0) {
-        Get-Content $nuspec
-        throw "something went wrong..."
-    }
+    choco pack $nuspec --output-directory "'$repoRoot\updatedPackages'"
 }

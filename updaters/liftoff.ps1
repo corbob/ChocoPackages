@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'GitHubApi.ps1')
+$repoRoot = Split-Path $PSScriptRoot -Parent
+. (Join-Path $repoRoot 'GitHubApi.ps1')
 
 $chocoPackage = 'liftoff'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
@@ -14,7 +15,7 @@ if ($null -eq $Current) {
 
 if ([version]($Current.Version) -lt $latestVersion) {
     $latestAsset = $latest.assets | Where-Object name -Match 'windows'
-    $toolsDir = "$PSScriptRoot/packages/$chocoPackage"
+    $toolsDir = "$repoRoot/packages/$chocoPackage"
     [System.Net.WebClient]::new().DownloadFile($latestAsset.browser_download_url, "$chocoPackage.zip")
     $checksums = Get-FileHash "$chocoPackage.zip" -Algorithm SHA256
     $nuspec = Get-ChildItem $toolsDir -Recurse -Filter '*.nuspec' | Select-Object -ExpandProperty FullName
@@ -46,5 +47,5 @@ if ([version]($Current.Version) -lt $latestVersion) {
         (Get-Content $currReplacement.file).Replace($currReplacement.toReplace, $currReplacement.replaceWith) | Set-Content $currReplacement.file -Encoding UTF8
     }
 
-    choco pack $nuspec --output-directory "'$PSScriptRoot/updatedPackages'"
+    choco pack $nuspec --output-directory "'$repoRoot/updatedPackages'"
 }

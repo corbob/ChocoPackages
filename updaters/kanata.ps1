@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'GitHubApi.ps1')
+$repoRoot = Split-Path $PSScriptRoot -Parent
+. (Join-Path $repoRoot 'GitHubApi.ps1')
 
 $chocoPackage = 'kanata'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
@@ -17,7 +18,7 @@ if ($null -eq $Current) {
 }
 if ([version]($Current.Version) -lt $latestVersion) {
     $webClient = [System.Net.WebClient]::new()
-    $toolsDir = Join-Path $PSScriptRoot "packages\$chocoPackage"
+    $toolsDir = Join-Path $repoRoot "packages\$chocoPackage"
     $webClient.DownloadFile("https://github.com/jtroo/kanata/raw/refs/tags/v$latestVersion/LICENSE", "$toolsDir/tools/LICENSE.txt")
     $assets = $latest.assets | Where-Object name -Match $AssetPattern
 
@@ -79,5 +80,5 @@ if ([version]($Current.Version) -lt $latestVersion) {
         (Get-Content $currReplacement.file).Replace($currReplacement.toReplace, $currReplacement.replaceWith) | Set-Content $currReplacement.file
     }
 
-    choco pack $nuspec --output-directory "'$PSScriptRoot\updatedPackages'"
+    choco pack $nuspec --output-directory "'$repoRoot\updatedPackages'"
 }

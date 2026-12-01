@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path $PSScriptRoot -Parent
 
 $chocoPackage = 'glab.portable'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
@@ -15,8 +16,8 @@ if ($null -eq $Current) {
 
 if ([version]($Current.Version) -lt $latestVersion) {
     $latestAssets = $Latest.assets.links | Where-Object name -Match 'zip'
-    $toolsDir = "$PSScriptRoot/packages/$chocoPackage"
-    $tempDir = "$PSScriptRoot/temp/$chocoPackage"
+    $toolsDir = "$repoRoot/packages/$chocoPackage"
+    $tempDir = "$repoRoot/temp/$chocoPackage"
     mkdir $tempDir
     foreach ($zipFile in $latestAssets) {
         [System.Net.WebClient]::new().DownloadFile($zipFile.direct_asset_url, "$tempDir/$($zipFile.name)")
@@ -57,5 +58,5 @@ if ([version]($Current.Version) -lt $latestVersion) {
         (Get-Content $currReplacement.file).Replace($currReplacement.toReplace, $currReplacement.replaceWith) | Set-Content $currReplacement.file -Encoding UTF8
     }
 
-    choco pack $nuspec --output-directory "'$PSScriptRoot/updatedPackages'"
+    choco pack $nuspec --output-directory "'$repoRoot/updatedPackages'"
 }
