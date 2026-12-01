@@ -6,6 +6,7 @@ Get-ChildItem "$PSScriptRoot/updaters/*.ps1" | % {
 	try {
 		& $pkg
 	} catch {
+		Write-Warning $_
 		$FailedPackages += $pkg
 	}
 }
