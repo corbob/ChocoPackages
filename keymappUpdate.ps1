@@ -5,7 +5,7 @@ $chocoSource = 'https://community.chocolatey.org/api/v2/'
 $latestVersionSource = 'https://oryx.nyc3.cdn.digitaloceanspaces.com/keymapp/keymapp-windows.json'
 
 $Latest = Invoke-RestMethod $latestVersionSource
-$Current = choco search $chocoPackage --exact -r --source $chocoSource | ConvertFrom-Csv -Delimiter '|' -Header 'Name', 'Version'
+$Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
 
 $latestVersion = [version]($Latest.version)
 

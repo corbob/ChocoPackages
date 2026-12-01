@@ -8,7 +8,7 @@ $GitHubRepo = "tuicr"
 $AssetPattern = "x86_64-pc-windows-msvc\.zip$"
 
 $Latest = Invoke-GitHubApi "https://api.github.com/repos/$GitHubUser/$GitHubRepo/releases/latest"
-$Current = choco search $chocoPackage --exact -r --source $chocoSource | ConvertFrom-Csv -Delimiter '|' -Header 'Name', 'Version'
+$Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
 
 $latestVersion = [version]($Latest.tag_name -replace 'v', '')
 

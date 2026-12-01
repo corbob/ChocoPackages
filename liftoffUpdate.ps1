@@ -5,7 +5,7 @@ $chocoPackage = 'liftoff'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
 
 $Latest = Invoke-GitHubApi 'https://api.github.com/repos/liftoff-app/liftoff/releases/latest'
-$Current = choco search $chocoPackage --exact -r --source $chocoSource | ConvertFrom-Csv -Delimiter '|' -Header 'Name', 'Version'
+$Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
 $latestVersion = [version]($Latest.tag_name -replace 'v')
 
 if ($null -eq $Current) {

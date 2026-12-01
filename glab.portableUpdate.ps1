@@ -6,7 +6,7 @@ $32bitMatch = '386'
 $64bitMatch = 'amd64'
 
 $Latest = (Invoke-RestMethod 'https://gitlab.com/api/v4/projects/34675721/releases' | Sort-Object releases -Descending)[0]
-$Current = choco search $chocoPackage --exact -r --source $chocoSource | ConvertFrom-Csv -Delimiter '|' -Header 'Name', 'Version'
+$Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
 $latestVersion = [version]($Latest.tag_name -replace 'v', '')
 
 if ($null -eq $Current) {
