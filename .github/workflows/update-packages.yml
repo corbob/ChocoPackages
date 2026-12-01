@@ -18,7 +18,7 @@ jobs:
         run: choco install chocolatey-community-validation.extension --confirm --trace --debug
       - name: Check for updates
         shell: pwsh
-        run: ls ./updaters/*.ps1 | % { Write-Host "Running $_" ; & $_ }
+        run: ./updatePackages.ps1
         if: always()
       - name: Publish to Chocolatey
         shell: pwsh
