@@ -5,7 +5,7 @@ $chocoPackage = 'zapp'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
 $GitHubUser = "zsa"
 $GitHubRepo = "zapp"
-$AssetPattern = "zapp-windows-x86_64.zip"
+$AssetPattern = '^zapp-windows-x86_64\.zip$'
 
 $Latest = Invoke-GitHubApi "https://api.github.com/repos/$GitHubUser/$GitHubRepo/releases/latest"
 $Current = choco search $chocoPackage --exact -r --source $chocoSource --include-headers | ConvertFrom-Csv -Delimiter '|'
