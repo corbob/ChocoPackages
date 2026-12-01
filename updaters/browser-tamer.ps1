@@ -1,15 +1,14 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
-. (Join-Path $repoRoot 'GitHubApi.ps1')
 
 $chocoPackage = 'browser-tamer'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
-$GitHubUser = "aloneguid"
-$GitHubRepo = "bt"
+$CodebergUser = "aloneguid"
+$CodebergRepo = "bt"
 $AssetPattern = "BrowserTamer-.*-win64\.msi$"
 $assetExtension = "msi"
 
-$Latest = Invoke-GitHubApi "https://api.github.com/repos/$GitHubUser/$GitHubRepo/releases/latest"
+$Latest = Invoke-RestMethod "https://codeberg.org/api/v1/repos/$CodebergUser/$CodebergRepo/releases/latest"
 $Current = choco search $chocoPackage --exact -r --include-headers --source $chocoSource | ConvertFrom-Csv -Delimiter '|'
 
 $latestVersion = [version]($Latest.tag_name -replace 'v', '')
@@ -37,7 +36,7 @@ if ([version]($Current.Version) -lt $latestVersion) {
         }
         @{
             toReplace   = '[[AUTHOR]]'
-            replaceWith = $GitHubUser
+            replaceWith = $CodebergUser
             file        = $nuspec
         }
         @{
@@ -47,12 +46,12 @@ if ([version]($Current.Version) -lt $latestVersion) {
         }
         @{
             toReplace   = '[[LICENSE_URL]]'
-            replaceWith = 'https://github.com/aloneguid/bt/blob/master/LICENSE'
+            replaceWith = 'https://codeberg.org/aloneguid/bt/src/branch/master/LICENSE'
             file        = $nuspec
         }
         @{
             toReplace   = '[[PROJECT_SOURCE_URL]]'
-            replaceWith = 'https://github.com/aloneguid/bt'
+            replaceWith = 'https://codeberg.org/aloneguid/bt'
             file        = $nuspec
         }
         @{
