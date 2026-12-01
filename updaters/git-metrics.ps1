@@ -117,4 +117,7 @@ Key features include:
     }
 
     choco pack $nuspec --output-directory "'$repoRoot\updatedPackages'"
+    if ($LASTEXITCODE -ne 0) {
+        throw "choco pack failed for $chocoPackage with exit code $LASTEXITCODE"
+    }
 }
