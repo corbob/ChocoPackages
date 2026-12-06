@@ -5,7 +5,7 @@ $chocoPackage = 'browser-tamer'
 $chocoSource = 'https://community.chocolatey.org/api/v2/'
 $CodebergUser = "aloneguid"
 $CodebergRepo = "bt"
-$AssetPattern = "BrowserTamer-.*-win64\.msi$"
+$AssetPattern = "BrowserTamer-.*-win-amd64\.msi$"
 $assetExtension = "msi"
 
 $Latest = Invoke-RestMethod "https://codeberg.org/api/v1/repos/$CodebergUser/$CodebergRepo/releases/latest"
